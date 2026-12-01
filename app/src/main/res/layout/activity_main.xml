@@ -129,6 +129,7 @@
         android:visibility="gone">
 
         <FrameLayout
+            android:id="@+id/thumbSlot"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1">
@@ -156,6 +157,7 @@
             android:src="@drawable/record_idle" />
 
         <Space
+            android:id="@+id/controlsSpacer"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_weight="1" />

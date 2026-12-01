@@ -36,6 +36,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 
 class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback {
@@ -76,7 +77,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
     private val busyPanel: View by view(R.id.busyPanel)
     private val busyTitle: TextView by view(R.id.busyTitle)
     private val busyDetail: TextView by view(R.id.busyDetail)
-    private val controls: View by view(R.id.controls)
+    private val controls: LinearLayout by view(R.id.controls)
+    private val thumbSlot: View by view(R.id.thumbSlot)
+    private val controlsSpacer: View by view(R.id.controlsSpacer)
     private val lastRecordingView: ImageView by view(R.id.lastRecording)
     private val recordButton: ImageButton by view(R.id.recordButton)
     private val noticeView: TextView by view(R.id.notice)
@@ -138,6 +141,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
         user.setText(prefs.getString("user", "admin"))
         password.setText(prefs.getString("pass", ""))
         lastRecordingView.clipToOutline = true
+        layoutControls()
 
         video.holder.addCallback(this)
         root.setOnClickListener { toggleChrome() }
@@ -190,6 +194,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        layoutControls()
         root.post { layoutVideo() }
     }
 
@@ -689,6 +694,32 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
         ui.removeCallbacks(hideNotice)
         ui.postDelayed(hideNotice, 3500)
     }
+
+    private fun layoutControls() {
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val (first, last) = if (landscape) controlsSpacer to thumbSlot else thumbSlot to controlsSpacer
+        val record = recordButton
+        val slot = if (landscape) {
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, 0, 1f)
+        } else {
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        controls.removeAllViews()
+        controls.orientation = if (landscape) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        controls.gravity = Gravity.CENTER
+        controls.addView(first, slot)
+        controls.addView(record)
+        controls.addView(last, LinearLayout.LayoutParams(slot))
+        controls.layoutParams = if (landscape) {
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END)
+        } else {
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        }
+        controls.setBackgroundResource(if (landscape) R.drawable.bg_scrim_end else R.drawable.bg_scrim_bottom)
+        if (landscape) controls.setPadding(dp(48), dp(20), dp(28), dp(20)) else controls.setPadding(0, dp(48), 0, dp(32))
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private fun layoutVideo() {
         if (videoW <= 0 || videoH <= 0 || root.width <= 0 || root.height <= 0) return
