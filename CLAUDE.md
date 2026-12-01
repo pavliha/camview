@@ -73,3 +73,9 @@ plugged into the phone over a USB Ethernet adapter. Built for an MS350DH-USB cam
 ## Related
 - ~/ms350dh/cam.sh: Mac-side helper (tethering via UI tap, find camera by MAC, open in VLC,
   record via ffmpeg over adb forward).
+- User guide with app screenshots: https://pavlokostiuk.cloud/en/guides/ms350dh, source in
+  ~/Code/pavlokostiuk/site (`app/[locale]/guides/ms350dh`, copy in `messages/*.json` for 4
+  locales, images `public/screenshots/camview-*.webp`). When the UI changes, retake the
+  affected screenshots (adb screencap, crop status/nav bar, 720 px wide WebP).
+- Releases: GitHub releases on pavliha/camview; the guide's download button points at the
+  latest one, so publish a release when a UI change lands in the guide.
