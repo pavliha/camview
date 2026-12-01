@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#000000</color>
+    <color name="surface">#1A1B1E</color>
+    <color name="surface_high">#26282C</color>
+    <color name="field">#222428</color>
+    <color name="card_edge">#2C2E33</color>
+    <color name="outline">#3A3D43</color>
+    <color name="text">#F2F3F5</color>
+    <color name="text_dim">#A0A5AD</color>
+    <color name="hint">#6B7078</color>
+    <color name="accent">#4F8BFF</color>
+    <color name="accent_soft">#264F8BFF</color>
+    <color name="accent_select">#664F8BFF</color>
+    <color name="live">#34C759</color>
+    <color name="rec">#FF3B30</color>
+    <color name="error">#FF6B6B</color>
+    <color name="glass">#8C000000</color>
+    <color name="glass_card">#D9141518</color>
+    <color name="scrim">#B3000000</color>
+    <color name="stats">#B3FFFFFF</color>
+    <color name="ripple">#33FFFFFF</color>
+</resources>
