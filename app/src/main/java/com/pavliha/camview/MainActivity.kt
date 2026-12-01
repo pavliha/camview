@@ -59,6 +59,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
     private sealed interface Setup {
         data object NeedPermission : Setup
         data class TetherFailed(val reason: String) : Setup
+        data class Unsupported(val adapter: Tethering.Adapter) : Setup
     }
 
     private fun <T : View> view(id: Int) = lazy(LazyThreadSafetyMode.NONE) { findViewById<T>(id) }
@@ -225,11 +226,29 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
         !Tethering.canControl(this) -> Setup.NeedPermission
         else -> {
             busyDetail("Turning on Ethernet tethering")
-            Tethering.start(this)
-                .also { Log.i(TAG, "startTethering result: ${it ?: "ok"}") }
-                ?.let(Setup::TetherFailed)
+            val error = Tethering.start(this)
+            Log.i(TAG, "startTethering result: ${error ?: "ok"}")
+            when {
+                error != null -> Setup.TetherFailed(error)
+                Tethering.awaitAddress() -> null
+                else -> noAddress()
+            }
         }
     }
+
+    private fun noAddress(): Setup =
+        Tethering.usbAdapter(this)
+            ?.takeIf { !Tethering.hasNetworkInterface() }
+            ?.let(Setup::Unsupported)
+            ?: Setup.TetherFailed("Tethering is on, but the adapter got no address.")
+
+    private fun unsupported(adapter: Tethering.Adapter) = Screen.Message(
+        R.drawable.ic_usb,
+        "This adapter won't work on this phone",
+        "It uses a ${adapter.chip} chip (${adapter.id}), and this phone has no driver for it. " +
+            "Use an adapter with an ASIX AX88179 or AX88772 chip, or a Realtek RTL8152.",
+        Action("Try again") { findCameras() },
+    )
 
     private fun diagnose(): Screen.Message {
         val address = Tethering.wiredAddress()
@@ -284,6 +303,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
         when {
             setup is Setup.NeedPermission -> show(permissionScreen)
             setup is Setup.TetherFailed -> show(tetherFailed(setup.reason))
+            setup is Setup.Unsupported -> show(unsupported(setup.adapter))
             cams.isEmpty() -> {
                 emptySearches++
                 show(diagnosis?.takeIf { emptySearches >= DIAGNOSE_AFTER } ?: Screen.Busy(SEARCH_TITLE, "No camera yet. Still looking"))

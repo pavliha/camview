@@ -25,7 +25,8 @@ plugged into the phone over a USB Ethernet adapter. Built for an MS350DH-USB cam
   (Android does not route app multicast onto a tethered Ethernet port).
 - Tethering.kt: turns on Ethernet tethering through hidden TetheringManager.startTethering
   (needs WRITE_SETTINGS; HiddenApiBypass dependency). Adapter detected via UsbManager when eth0
-  is invisible.
+  is invisible. Tethering on + USB adapter present + no eth/usb/rndis interface at all = the
+  kernel has no driver for the chip; the app shows an "adapter won't work" card naming it.
 - RecordingService.kt: connectedDevice foreground service that exists only while recording;
   notification with timer + "Stop recording" (broadcast to the activity), "Saved" notification
   when a recording ends while the app is hidden.
@@ -54,8 +55,12 @@ plugged into the phone over a USB Ethernet adapter. Built for an MS350DH-USB cam
   Streams rtsp://<ip>:554/stream0 (2592x1944) and /stream1 (704x576, H.265). Basic auth, user admin.
 - PWR NET pinout (left->right, pin 8 at regulators): 1-2 unused (LED?), 3-4 pair A, 5-6 pair B,
   7 GND, 8 +12V. Mounting holes are NOT ground.
-- Working adapter: Realtek 0bda:8152-family via USB-C hub. Not working on this kernel:
-  SR9700 0fe6:9700 (no driver), RTL8153 chip version 0x6010 (too new for r8152 in 4.9).
+- USB Ethernet drivers built into this kernel (4.9, /proc/config.gz): r8152, asix (AX88772),
+  ax88179_178a, cdc_ether, cdc_ncm. No sr9700/dm9601.
+- Adapters: works = Realtek RTL8152 (0bda:8152, via USB-C hub). Fails = RTL8153B 0bda:8153
+  ("r8152: Unknown version 0x6010", same USB ID as the older RTL8153 that works), CoreChips
+  SR9700 0fe6:9700 (no driver, nothing binds). Buy by chip: ASIX AX88179 / AX88772.
+  Kernel driver messages: `adb logcat -d -b kernel | grep -iE "r8152|usb 1-"`.
 - Security: camera's ONVIF hands out stream URLs incl. password hash without auth.
 
 ## Known limits / next steps
