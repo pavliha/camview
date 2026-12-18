@@ -21,13 +21,15 @@ plugged into the phone over a USB Ethernet adapter. Built for an MS350DH-USB cam
   recording hook. setSurface(null) drops the decoder but keeps RTSP + recording running; a new
   surface restarts the decoder at the next key frame.
 - Mp4Recorder.kt: MediaMuxer MP4 into MediaStore Movies/CamView, no re-encode, starts on key frame.
+  Phone microphone (CAMCORDER source) -> AAC-LC 44.1 kHz mono track when RECORD_AUDIO is granted,
+  video-only otherwise. Audio timestamps are by sample count from recorder start.
 - OnvifDiscovery.kt: WS-Discovery multicast + unicast probe and TCP :554 scan on wired subnets
   (Android does not route app multicast onto a tethered Ethernet port).
 - Tethering.kt: turns on Ethernet tethering through hidden TetheringManager.startTethering
   (needs WRITE_SETTINGS; HiddenApiBypass dependency). Adapter detected via UsbManager when eth0
   is invisible. Tethering on + USB adapter present + no eth/usb/rndis interface at all = the
   kernel has no driver for the chip; the app shows an "adapter won't work" card naming it.
-- RecordingService.kt: connectedDevice foreground service that exists only while recording;
+- RecordingService.kt: connectedDevice (+ microphone when granted) foreground service that exists only while recording;
   notification with timer + "Stop recording" (broadcast to the activity), "Saved" notification
   when a recording ends while the app is hidden.
 - MainActivity.kt: auto flow (adapter -> tethering -> discovery -> autoplay with saved password),
@@ -64,7 +66,7 @@ plugged into the phone over a USB Ethernet adapter. Built for an MS350DH-USB cam
 - Security: camera's ONVIF hands out stream URLs incl. password hash without auth.
 
 ## Known limits / next steps
-- No audio. Live view pauses when the app is hidden; recording continues (foreground service).
+- Audio is the phone mic, not the camera (the RTSP client takes the video track only). Live view pauses when the app is hidden; recording continues (foreground service).
 - A dropped connection ends the recording (saved) and does not resume it after reconnect.
 - MP4 is lost if the process is killed mid-recording (consider fragmented MP4 / MPEG-TS).
 - Password stored unencrypted in app prefs.

@@ -464,7 +464,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
     }
 
     private fun startRecording(s: StreamSession) {
-        askForNotifications()
+        askForPermissions()
         s.startRecording()
         postRecordingNotification(s)
     }
@@ -509,14 +509,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback, StreamSession.Callback 
         }.onFailure { notice("No app on this phone can play the video") }
     }
 
-    private fun askForNotifications() {
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
-        }
+    private fun askForPermissions() {
+        val wanted = listOfNotNull(
+            Manifest.permission.RECORD_AUDIO,
+            Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= 33 },
+        ).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (wanted.isNotEmpty()) requestPermissions(wanted.toTypedArray(), 0)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        if (grantResults.firstOrNull() != PackageManager.PERMISSION_GRANTED) return
+        if (grantResults.none { it == PackageManager.PERMISSION_GRANTED }) return
         session?.takeIf { it.isRecording }?.let(::postRecordingNotification)
     }
 

@@ -1,5 +1,6 @@
 package com.pavliha.camview
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -7,6 +8,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.net.Uri
@@ -18,9 +20,16 @@ class RecordingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val since = intent?.getLongExtra(EXTRA_SINCE, 0L)?.takeIf { it > 0 } ?: System.currentTimeMillis()
-        startForeground(RECORDING_ID, recordingNotification(intent?.getStringExtra(EXTRA_CAMERA).orEmpty(), since), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        startForeground(RECORDING_ID, recordingNotification(intent?.getStringExtra(EXTRA_CAMERA).orEmpty(), since), serviceType())
         return START_NOT_STICKY
     }
+
+    private fun serviceType(): Int =
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        } else {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        }
 
     private fun recordingNotification(camera: String, since: Long): Notification =
         Notification.Builder(this, channel(this, CHANNEL_RECORDING, "Recording", NotificationManager.IMPORTANCE_LOW))
